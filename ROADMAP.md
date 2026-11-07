@@ -19,7 +19,7 @@ OneNote pages used to run a weekly album club, and documenting each step as it's
 | # | Post | What gets checked in |
 |---|------|----------------------|
 | 1 | **Getting set up** | Why music data is messy, which motivates the whole series: artist names vary (The Stones / Rolling Stones / The Rolling Stones), artists change names (John Cougar → John Cougar Mellencamp → John Mellencamp) and rights change hands, sometimes through lawsuits, and one "album" can mean the original release, a deluxe edition, or a decades-later reissue. What Databricks Free Edition gives you (and its limits). Installing the GitHub CLI and `gh auth login`, installing the Databricks CLI and `databricks auth login`. Git repo, Python project (uv), `databricks bundle init`, a hello-world job deployed to `dev`. |
-| 2 | **CI/CD with GitHub Actions** | Service principal for deployments. Tests + `bundle validate` on every PR; deploy to prod on merge. From here on, every post's changes ship through this pipeline. |
+| 2 | **CI/CD with GitHub Actions** | Service principal with an OAuth secret (OIDC federation isn't available on Free Edition). Lint, `bundle validate` and tests on every push; deploy to prod from `main`. From here on, every post's changes ship through this pipeline. |
 | 3 | **From OneNote to bronze** | Script that pulls pages via the Microsoft Graph OneNote API and saves raw HTML + metadata (idempotent, only new/changed pages). Schema and Volume as bundle resources, upload to the Volume, Auto Loader into a bronze table. |
 | 4 | **Parsing and cleaning into silver** | Pure-Python HTML parser with local unit tests, run inside a Lakeflow Declarative Pipeline with expectations. Silver tables: `meetings`, `albums`, `ratings`, `members`. Member alias map as a seed file in the repo, stable IDs, handling non-numeric ratings. |
 | 5 | **Enrichment** | Album catalog seed data. Track listings and release dates from Spotify or MusicBrainz, running unattended, with ambiguous matches routed to a review table. |
@@ -36,7 +36,8 @@ OneNote pages used to run a weekly album club, and documenting each step as it's
 - **Member names in public posts and data:** first name + last initial (e.g. "Scott R").
   No dates of birth.
 - **OneNote extraction** is written from scratch in post 3.
-- **Branching:** one feature branch per post, PR'd into `main`. CI deploys prod
+- **Branching:** one `post-NN-*` branch per post, fast-forward merged into `main`
+  (solo project, so no PRs). CI checks run on pushes to `post-*` branches; CI deploys prod
   from `main`.
 
 ## Housekeeping (not blog posts)
