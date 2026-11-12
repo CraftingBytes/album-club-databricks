@@ -4,11 +4,12 @@ resources:
       catalog_name: ${var.catalog}
       name: album_club
       comment: Album club data, from raw OneNote exports to gold tables.
-      # In prod the CI service principal owns the schema, so people need a grant to upload
-      # exports and query tables. Grants on a schema apply to its volumes and tables too.
-      # On Free Edition, 'account users' is just me and the CI service principal.
+      # In prod the CI service principal owns the schema, so I need a grant to upload exports and
+      # query tables. Grants on a schema apply to its volumes and tables too. The schema holds the
+      # raw export, with full names, so the grant goes to me, not to club members. Each deploy sets
+      # the schema's grants to exactly this list.
       grants:
-        - principal: account users
+        - principal: ${var.admin_user}
           privileges: [USE_SCHEMA, SELECT, READ_VOLUME, WRITE_VOLUME]
 
   volumes:
