@@ -262,7 +262,7 @@ Death's *Scum* an average of 1.07, with Devo's *Q: Are We Not Men? A: We Are Dev
 run from 5.98 for the 2020s to 6.51 for the 2010s.
 
 Each member's numbers come from `agg_person_ratings`, with the count from `agg_unrated_albums`.
-My average the highest at a 7.06, and the Bill L's is the lowest at 5.5.
+My average is the highest at 7.06, and Bill L's is the lowest at 5.5.
 
 ## Prod
 
