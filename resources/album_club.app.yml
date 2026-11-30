@@ -12,6 +12,8 @@ resources:
             value: ${var.catalog}
           - name: ALBUM_CLUB_SCHEMA
             value: ${resources.schemas.album_club.name}
+          - name: ALBUM_CLUB_GOLD_SCHEMA
+            value: ${resources.schemas.album_club_gold.name}
           - name: ALBUM_CLUB_ADMIN
             value: ${var.admin_user}
           - name: DATABRICKS_WAREHOUSE_ID
@@ -37,7 +39,7 @@ resources:
         - name: dim-album
           uc_securable:
             securable_type: TABLE
-            securable_full_name: ${var.catalog}.${resources.schemas.album_club.name}.dim_album
+            securable_full_name: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album
             permission: SELECT
         - name: silver-ratings
           uc_securable:

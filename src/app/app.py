@@ -34,6 +34,7 @@ from album_club.app_entries import (
 )
 
 CATALOG, SCHEMA = os.environ["ALBUM_CLUB_CATALOG"], os.environ["ALBUM_CLUB_SCHEMA"]
+GOLD_SCHEMA = os.environ["ALBUM_CLUB_GOLD_SCHEMA"]
 EXPORTS = f"/Volumes/{CATALOG}/{SCHEMA}/onenote_exports"
 ADMIN = os.environ["ALBUM_CLUB_ADMIN"]
 PEOPLE = seeds.people()
@@ -44,7 +45,7 @@ config = Config()
 log = logging.getLogger(__name__)
 
 
-def query(statement: str, params: dict | None = None) -> list[dict]:
+def query(statement: str, params: dict | None = None, schema: str = SCHEMA) -> list[dict]:
     """Run a query on the SQL warehouse as the app's service principal."""
     with (
         sql.connect(
@@ -53,7 +54,7 @@ def query(statement: str, params: dict | None = None) -> list[dict]:
             credentials_provider=lambda: config.authenticate,
             # Queries name tables without a catalog and schema, so the SQL is never built from strings.
             catalog=CATALOG,
-            schema=SCHEMA,
+            schema=schema,
         ) as connection,
         connection.cursor() as cursor,
     ):
@@ -65,7 +66,7 @@ def query(statement: str, params: dict | None = None) -> list[dict]:
 @st.cache_data(ttl=60)
 def all_meetings() -> list[dict]:
     """Every meeting, newest first."""
-    return query("SELECT week, artist, album, meeting_date FROM dim_album ORDER BY week DESC")
+    return query("SELECT week, artist, album, meeting_date FROM dim_album ORDER BY week DESC", schema=GOLD_SCHEMA)
 
 
 @st.cache_data(ttl=60)

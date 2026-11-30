@@ -1,0 +1,127 @@
+resources:
+  genie_spaces:
+    album_club_genie:
+      title: Album club
+      description: Ask about the club's albums and ratings in plain English.
+      warehouse_id: ${var.warehouse_id}
+      # Inline instead of a .geniespace.json file so the table names can use the target's catalog
+      # and schema. Genie wants every list sorted (tables by identifier, everything else by id)
+      # and every id a 32-character hex string.
+      serialized_space:
+        version: 2
+        config:
+          sample_questions:
+            - id: 01f1ec13bd251b0e94faa5b421db6e7d
+              question: ["Who rates 70s prog highest?"]
+            - id: 01f1ec13bd2912b3943437f2231070f5
+              question: ["What are the club's 10 favorite albums?"]
+            - id: 01f1ec13bd2c10cc8a88b33a7254a17f
+              question: ["Which albums do Bill R and Linda L disagree on most?"]
+            - id: 01f1ec13bd2e1d85a435e7d57057be4c
+              question: ["What's the club's favorite song on Rumours?"]
+        data_sources:
+          # The star schema only. The agg_ tables add a "Club" row to every person column for the
+          # dashboard, which would read as a twelfth person here. Table and column descriptions
+          # come from the comments in gold.sql.
+          tables:
+            - identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album
+              column_configs:
+                - column_name: album
+                  enable_entity_matching: true
+                - column_name: artist
+                  enable_entity_matching: true
+            - identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_person
+              column_configs:
+                - column_name: person
+                  enable_entity_matching: true
+            - identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_track
+              column_configs:
+                - column_name: title
+                  enable_entity_matching: true
+            - identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_ratings
+            - identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_track_picks
+        instructions:
+          text_instructions:
+            - id: 01f1ec13bd311c7eab1f7f226a0e7f56
+              content:
+                - "This is a music club that meets on Sundays to listen to an album and rate it. "
+                - "Ratings go from 0 to 10. "
+                - "\"The club\" means every rating, guests included, unless the question says members. "
+                - "When the question is about people, include only members (dim_person.role = 'member') unless it asks about guests. "
+                - "Name people with dim_person.person, like Bill R, and albums with dim_album.label. "
+                - "A genre in a question matches a tag in dim_album.genres that is that genre or ends with it, "
+                - "like exists(genres, g -> g = 'metal' OR g LIKE '% metal'). So metal matches heavy metal and glam metal, and jazz matches cool jazz but not jazz pop. "
+                - "Prog means 'progressive rock'; 'progressive soul' is not prog. "
+                - "Some albums are deluxe editions with demos and live versions. For favorite songs, count only tracks where dim_track.on_original_album is true, and group by position as well as title. "
+                - "Round every number you calculate to 2 decimal places, and show how many ratings each average is based on."
+          example_question_sqls:
+            - id: 01f1ec13bd341b59baa1405b999204ac
+              question: ["Who rates 70s prog highest?"]
+              sql:
+                - "SELECT r.person, round(avg(r.rating), 2) AS average_rating, count(*) AS albums_rated\n"
+                - "FROM ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_ratings r\n"
+                - "JOIN ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album a USING (listen_id)\n"
+                - "JOIN ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_person p USING (person)\n"
+                - "WHERE a.decade = 1970 AND array_contains(a.genres, 'progressive rock') AND p.role = 'member'\n"
+                - "GROUP BY r.person\n"
+                - "ORDER BY average_rating DESC"
+            - id: 01f1ec13bd371a82a1f8b7837ec7f004
+              question: ["What are the club's 10 favorite albums?"]
+              sql:
+                - "SELECT a.label, round(avg(r.rating), 2) AS average_rating, count(*) AS ratings\n"
+                - "FROM ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_ratings r\n"
+                - "JOIN ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album a USING (listen_id)\n"
+                - "GROUP BY a.label\n"
+                - "ORDER BY average_rating DESC\n"
+                - "LIMIT 10"
+            - id: 01f1ec13bd3a17b08eec9122c7a63b85
+              question: ["What's the club's favorite song on Rumours?"]
+              sql:
+                - "SELECT t.title, count(*) AS people_who_liked_it, count_if(p.rank = 1) AS top_picks\n"
+                - "FROM ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_track_picks p\n"
+                - "JOIN ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_track t USING (listen_id, position)\n"
+                - "JOIN ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album a USING (listen_id)\n"
+                - "WHERE a.album = 'Rumours' AND p.liked AND t.on_original_album\n"
+                - "GROUP BY t.position, t.title\n"
+                - "ORDER BY people_who_liked_it DESC, top_picks DESC"
+          join_specs:
+            - id: 01f1ec13bd3d13e798ae9cb4c6588548
+              left:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_ratings
+                alias: fact_ratings
+              right:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album
+                alias: dim_album
+              sql: ["`fact_ratings`.`listen_id` = `dim_album`.`listen_id`", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+            - id: 01f1ec13bd3f1fb0a9e226d36bef0c62
+              left:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_ratings
+                alias: fact_ratings
+              right:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_person
+                alias: dim_person
+              sql: ["`fact_ratings`.`person` = `dim_person`.`person`", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+            - id: 01f1ec13bd421aafb562caa4070802c1
+              left:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_track_picks
+                alias: fact_track_picks
+              right:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album
+                alias: dim_album
+              sql: ["`fact_track_picks`.`listen_id` = `dim_album`.`listen_id`", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+            - id: 01f1ec13bd4518b4bee0fe8531690540
+              left:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.fact_track_picks
+                alias: fact_track_picks
+              right:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_person
+                alias: dim_person
+              sql: ["`fact_track_picks`.`person` = `dim_person`.`person`", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]
+            - id: 01f1ec13bd48159ebed4445c51fde5f2
+              left:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_track
+                alias: dim_track
+              right:
+                identifier: ${var.catalog}.${resources.schemas.album_club_gold.name}.dim_album
+                alias: dim_album
+              sql: ["`dim_track`.`listen_id` = `dim_album`.`listen_id`", "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"]

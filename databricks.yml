@@ -69,3 +69,10 @@ targets:
           permissions:
             - group_name: users
               level: CAN_RUN
+      genie_spaces:
+        album_club_genie:
+          # Members can ask questions. Genie runs each one with their own permissions, which
+          # come from the account users grant on the gold schema.
+          permissions:
+            - group_name: users
+              level: CAN_RUN

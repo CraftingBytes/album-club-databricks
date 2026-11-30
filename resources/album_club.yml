@@ -3,7 +3,7 @@ resources:
     album_club:
       catalog_name: ${var.catalog}
       name: album_club
-      comment: Album club data, from raw OneNote exports to gold tables.
+      comment: Album club data, from raw OneNote exports to silver tables. Gold is in album_club_gold.
       # In prod the CI service principal owns the schema, so I need a grant to upload exports and
       # query tables. Grants on a schema apply to its volumes and tables too. The schema holds the
       # raw export, with full names, so the grant goes to me, not to club members. Each deploy sets
@@ -15,6 +15,16 @@ resources:
         # sets this schema's grants back to this list and drops it, so it has to be listed too.
         - principal: ${resources.apps.ratings_app.service_principal_client_id}
           privileges: [USE_SCHEMA]
+
+    album_club_gold:
+      catalog_name: ${var.catalog}
+      name: album_club_gold
+      comment: The gold tables the dashboard and Genie space read. No full names, so club members can query it.
+      # Genie runs each question with the asking member's own permissions, so members need SELECT
+      # here. Gold only has names like "Bill L", the same ones the dashboard shows.
+      grants:
+        - principal: account users
+          privileges: [USE_SCHEMA, SELECT]
 
   volumes:
     onenote_exports:
@@ -45,6 +55,8 @@ resources:
           - beautifulsoup4>=4.15.0
       configuration:
         album_club.onenote_exports_path: /Volumes/${var.catalog}/${resources.schemas.album_club.name}/${resources.volumes.onenote_exports.name}
+        # gold.sql names its tables ${album_club.gold_schema}.dim_album and so on.
+        album_club.gold_schema: ${resources.schemas.album_club_gold.name}
         album_club.api_responses_path: /Volumes/${var.catalog}/${resources.schemas.album_club.name}/${resources.volumes.api_responses.name}
 
   secret_scopes:
