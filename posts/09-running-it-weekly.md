@@ -163,8 +163,31 @@ databricks jobs run-now --json '{"job_id": <job id>, "python_params": ["start", 
 
 The run failed, and I got the email.
 
-<!-- TODO: prod, after the first Sunday (2026-11-29): did album_club_app_start bring the prod app
-up at 8, did the stop job stop it at 8 PM, and did the Monday refresh run? -->
+## Prod
+
+Pushing to `main` ran the checks and the deploy:
+
+```text
+Updated jobs.album_club_refresh
+Created jobs.album_club_app_stop
+Created jobs.album_club_app_start
+Created jobs.album_club_app_stop.permissions
+Created jobs.album_club_app_start.permissions
+Files: 64 uploaded, 0 deleted
+Resources: 4 created, 1 changed, 0 deleted, 15 unchanged
+```
+
+The refresh job counts as changed because of its new schedule. In prod all three schedules show
+`pause_status: UNPAUSED`, and the jobs run as the CI service principal.
+
+The push went out on a Sunday, and the app was up for the meeting that afternoon. We played The
+Who's *Quadrophenia*, week 162. A rating change for the week before went in at 3:38 PM and the
+meeting at 3:39, and each save started a refresh. The job only runs one at a time, so the second
+refresh waited for the first, and the dashboard had the new meeting by 4:05. At 8 PM the stop job
+ran for 17 seconds and the app was `STOPPED` again.
+
+On Monday at 6 AM the refresh ran on its schedule and took about 13 minutes. Every save from
+Sunday had already started its own refresh, so this week it had nothing to catch up on.
 
 ## Next: a Genie space
 
