@@ -66,6 +66,9 @@ resources:
       schedule:
         quartz_cron_expression: "0 0 6 ? * MON"
         timezone_id: America/Los_Angeles
+      # Nobody watches the scheduled runs, so a failure sends me an email.
+      email_notifications:
+        on_failure: ["${var.admin_user}"]
       # Spotify and MusicBrainz lookups sit between two pipeline updates: the first builds
       # silver_listens, the fetch writes API responses to the api_responses volume, and the
       # second loads them into bronze and matches each listen using only those responses.

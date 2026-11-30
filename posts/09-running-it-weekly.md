@@ -119,6 +119,21 @@ saves missed their refresh or when they happened.
 Nothing in the chain needs OneNote anymore, so there's nothing else to schedule. The meeting goes
 into the app, the app's save starts the refresh, and the Monday run catches whatever that missed.
 
+## Finding out when it fails
+
+With the schedules in place, nobody is watching when these jobs run. If the start job fails at 8
+AM, the first sign would be someone at the meeting saying the app won't load. A job can send an
+email when a run fails, so each of the three jobs gets:
+
+```yaml
+      email_notifications:
+        on_failure: ["${var.admin_user}"]
+```
+
+`admin_user` is the variable from part 6 that the schema grant goes to, so the emails come to
+me. If a Sunday start fails, I can start the app by hand before the meeting, and if the Monday
+refresh fails, I know the dashboard is behind.
+
 ## Schedules in dev
 
 The dev target uses `mode: development`, and development mode deploys every schedule paused. After
@@ -139,10 +154,20 @@ In dev, the start job took about two and a half minutes. The app came up with a 
 and was running by the time I checked again. The stop job took about a minute, and the app went
 back to `STOPPED`.
 
+To check the email, I ran the dev start job once with an app name that doesn't exist.
+`python_params` replaces the job's parameters for that one run:
+
+```bash
+databricks jobs run-now --json '{"job_id": <job id>, "python_params": ["start", "--app=no-such-app"]}'
+```
+
+The run failed, and I got the email.
+
 <!-- TODO: prod, after the first Sunday (2026-11-29): did album_club_app_start bring the prod app
 up at 8, did the stop job stop it at 8 PM, and did the Monday refresh run? -->
 
-## What's left
+## Next: a Genie space
 
-That's the last of the posts on the roadmap. It also lists a few possible extras, like a Genie
-space for questions such as "who rates 70s prog highest?"
+That's the last of the posts on the roadmap, and the club's data now takes care of itself from week
+to week. In part 10 I set up a Genie space on the gold tables, so any of us can ask questions like
+"who rates 70s prog highest?" in plain English.

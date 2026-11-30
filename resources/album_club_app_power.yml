@@ -1,12 +1,15 @@
 resources:
   # Free Edition stops an app 24 hours after it starts. The club meets Sunday afternoons, so the app
   # starts Sunday morning and stops that night. Development mode pauses these schedules in dev.
+  # A failed start or stop sends me an email, since nobody is watching at 8 AM on a Sunday.
   jobs:
     album_club_app_start:
       name: album_club_app_start
       schedule:
         quartz_cron_expression: "0 0 8 ? * SUN"
         timezone_id: America/Los_Angeles
+      email_notifications:
+        on_failure: ["${var.admin_user}"]
       tasks:
         - task_key: start_app
           spark_python_task:
@@ -23,6 +26,8 @@ resources:
       schedule:
         quartz_cron_expression: "0 0 20 ? * SUN"
         timezone_id: America/Los_Angeles
+      email_notifications:
+        on_failure: ["${var.admin_user}"]
       tasks:
         - task_key: stop_app
           spark_python_task:
