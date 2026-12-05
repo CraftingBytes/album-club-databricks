@@ -198,11 +198,14 @@ Chantal R    6.33  3
 
 The favorite-song example had a bigger problem. On *Rumours*, 11 people liked "Gold Dust Woman",
 and only 7 people rated the album. We played the standard edition, but the pipeline matched
-*Rumours (Super Deluxe)*, which has the song five times, as live versions and demos. Grouping by title added them all together.
-On top of that, someone who liked every track on an album gets a row for every track, bonus
-discs included. Counting only `on_original_album` tracks, and grouping by position as well as
-title, brings it back to the 11 songs on the record. That went into the instructions too, since
-it applies to any album.
+*Rumours (Super Deluxe)*, which has the song five times, as live versions and demos. Grouping by
+title added them all together. On top of that, someone who liked every track on an album gets a
+row for every track, bonus discs included. Counting only `on_original_album` tracks, and
+grouping by position as well as title, brings it back to the 11 songs on the record. That went
+into the instructions too, since it applies to any album with bonus tracks.
+
+*Rumours* itself got the same fix as *Night Visions* in part 5: an entry in `album_overrides`
+that pins week 43 to the standard edition on Spotify.
 
 With the examples in, the space answered the example questions with the example SQL. Then I
 asked it questions it had no example for:
@@ -218,9 +221,21 @@ asked it questions it had no example for:
 
 Each change to the space was a deploy, and the next question showed whether it worked.
 
-<!-- TODO: prod, after post 9 is tagged: first deploy (app grant on dim_album before the refresh),
-dropping the old gold tables in prod's album_club schema, and a member asking a question with
-their own permissions. -->
+## Prod
+
+The first deploy to prod failed the way the first one in dev did, and on one more thing. The
+app's grant on `dim_album` failed, and so did the Genie space: creating a space checks that its
+tables exist, and none of the gold tables were in `album_club_gold` yet. Everything else went
+through, including the pipeline's new configuration, so I ran the refresh job and then re-ran
+the failed deploy, which created the space and its permissions.
+
+The old gold tables were still in prod's `album_club` schema too, owned by the CI service
+principal that deployed the pipeline. I dropped the ten of them with `DROP MATERIALIZED VIEW`,
+the same as in dev.
+
+With the *Rumours* override in, the club's favorite song came out as a tie. "Go Your Own Way"
+and "Dreams" were each liked by all 7 people who rated it, with two top picks each. "Gold Dust
+Woman" is down to five.
 
 ## What's left
 
