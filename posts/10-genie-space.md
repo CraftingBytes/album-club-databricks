@@ -197,8 +197,8 @@ Chantal R    6.33  3
 ```
 
 The favorite-song example had a bigger problem. On *Rumours*, 11 people liked "Gold Dust Woman",
-and only 7 people rated the album. The edition we played is a deluxe one, with the song on it
-five times, as live versions and demos. Grouping by title added them all together.
+and only 7 people rated the album. We played the standard edition, but the pipeline matched
+*Rumours (Super Deluxe)*, which has the song five times, as live versions and demos. Grouping by title added them all together.
 On top of that, someone who liked every track on an album gets a row for every track, bonus
 discs included. Counting only `on_original_album` tracks, and grouping by position as well as
 title, brings it back to the 11 songs on the record. That went into the instructions too, since

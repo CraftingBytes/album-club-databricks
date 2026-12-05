@@ -1,5 +1,6 @@
 week,album,spotify_album_id,musicbrainz_release_group_id,year,note
 39,,0B6BbyElOe4bwziJrunOTe,a2bad96f-a572-38f2-b362-5865dedc0d35,,the 1963 King LP; the search finds a 2005 reissue first
+43,,1bt6q2SruMsBtcerNVtpZB,,,the standard edition the club played; the search picked the Super Deluxe
 51,Led Zeppelin,1J8QW9qsMLx3staWaHpQmU,,,"page says ""I"""
 62,Led Zeppelin IV,5EyIDBAqhnlkAHqvPRwdbX,,,"page says ""IV"""
 86,,,084a5de6-3cc3-3b31-9108-543911528bfc,,"the 1957 Atlantic LP; MusicBrainz tags it a compilation (it collects singles), so the search skips it"
